@@ -449,7 +449,7 @@ export function TaskDetailModal({ task, board, onClose }: TaskDetailModalProps) 
 
         <div className="flex flex-col md:flex-row bg-card">
           {/* Main Content Area (Left) */}
-          <div className="flex-1 p-6 lg:p-8 border-r border-border min-h-[500px]">
+          <div className="flex-1 min-w-0 p-6 lg:p-8 border-r border-border min-h-[500px]">
             
             {/* Metadata row (if labels/members/dates exist) */}
             {(draft.labels.length > 0 || draft.assigneeId || draft.dueDate || draft.startDate) && (

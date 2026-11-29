@@ -1101,7 +1101,8 @@ const SortableSubtaskItem: React.FC<SortableSubtaskItemProps> = ({
         {/* Title */}
         <div
           onClick={onOpenModal}
-          className={`text-xs font-semibold truncate cursor-pointer hover:text-primary transition-colors flex-1 ${
+          title={item.title}
+          className={`text-xs font-semibold min-w-0 break-words line-clamp-2 cursor-pointer hover:text-primary transition-colors flex-1 ${
             isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'
           }`}
         >

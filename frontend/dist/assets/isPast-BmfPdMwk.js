@@ -1,1 +1,0 @@
-import{l as e}from"./index-CnO9hntX.js";function t(t){return+e(t)<Date.now()}export{t};
