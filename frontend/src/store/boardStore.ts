@@ -102,6 +102,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
           startDate: t.start_date || '',
           dueDate: t.due_date || '',
           completedAt: t.completed_at || null,
+          createdAt: t.created_at || '',
           checklists: [],
           attachments: [],
           comments: [],

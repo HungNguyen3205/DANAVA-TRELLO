@@ -112,6 +112,8 @@ export interface Task {
   due_date?: string | null;
   completedAt?: string | null;
   completed_at?: string | null;
+  /** When the card was created (ISO, from the API's created_at). */
+  createdAt?: string;
   sortOrder?: number;
   creator?: User;
   subtasks?: Task[];

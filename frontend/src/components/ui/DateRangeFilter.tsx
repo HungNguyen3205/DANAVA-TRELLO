@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CalendarDays, CalendarClock, CalendarRange, CheckCircle2, ChevronLeft, ChevronRight, PlayCircle, X,
+  CalendarDays, ChevronLeft, ChevronRight, X,
 } from 'lucide-react';
 import { FloatingPanel } from './FloatingPanel';
 import {
-  addDays, describeFilter, FIELD_LABELS, fromKey, getRange, isoWeek, MONTH_SHORT, shiftFilter, startOfWeek,
-  toKey, todayKey, WEEKDAYS, type DateFilter, type DateFilterField, type DateFilterMode,
+  addDays, describeFilter, fromKey, getRange, isoWeek, MONTH_SHORT, shiftFilter, startOfWeek,
+  toKey, todayKey, WEEKDAYS, type DateFilter, type DateFilterMode,
 } from '../../lib/dateFilter';
 
 const MODES: { value: DateFilterMode; label: string }[] = [
@@ -13,13 +13,6 @@ const MODES: { value: DateFilterMode; label: string }[] = [
   { value: 'week', label: 'Tuần' },
   { value: 'month', label: 'Tháng' },
   { value: 'range', label: 'Khoảng' },
-];
-
-const FIELDS: { value: DateFilterField; icon: typeof CalendarClock }[] = [
-  { value: 'due', icon: CalendarClock },
-  { value: 'start', icon: PlayCircle },
-  { value: 'span', icon: CalendarRange },
-  { value: 'completed', icon: CheckCircle2 },
 ];
 
 /**
@@ -78,7 +71,7 @@ export function DateRangeFilter({
             type="button"
             onClick={() => setOpen((o) => !o)}
             className={`h-full inline-flex items-center gap-1.5 px-2.5 sm:px-1.5 hover:bg-primary/15 transition-colors whitespace-nowrap ${h === 'h-9' ? 'w-9 sm:w-auto' : 'w-8 sm:w-auto'} justify-center`}
-            title={`Lọc theo ${FIELD_LABELS[value.field].toLowerCase()}: ${label}`}
+            title={`Lọc theo ngày tạo: ${label}`}
             aria-expanded={open}
           >
             <CalendarDays size={15} className="shrink-0" />
@@ -142,7 +135,6 @@ function FilterPanel({
 }) {
   const today = todayKey();
   const mode: DateFilterMode = value?.mode ?? 'week';
-  const field: DateFilterField = value?.field ?? 'due';
   const anchorKey = value?.anchor ?? today;
 
   // Month shown in the calendar (or year in month mode); follows the selection when it moves.
@@ -158,7 +150,7 @@ function FilterPanel({
   const [hoverKey, setHoverKey] = useState<string | null>(null);
 
   const set = (patch: Partial<DateFilter>) =>
-    onChange({ mode, anchor: anchorKey, field, ...(value ?? {}), ...patch } as DateFilter);
+    onChange({ mode, anchor: anchorKey, ...(value ?? {}), ...patch } as DateFilter);
 
   const pickMode = (m: DateFilterMode) => {
     if (m === 'range') {
@@ -204,10 +196,10 @@ function FilterPanel({
             {value ? (
               <>
                 <span className="font-semibold text-primary">{describeFilter(value)}</span>
-                <span> · {FIELD_LABELS[field]}</span>
+                <span> · Ngày tạo</span>
               </>
             ) : (
-              'Chọn ngày, tuần hoặc tháng để lọc công việc'
+              'Lọc công việc theo ngày tạo'
             )}
           </p>
         </div>
@@ -282,32 +274,6 @@ function FilterPanel({
               {pendingRangeStart ? 'Chọn ngày kết thúc' : 'Bấm ngày bắt đầu rồi ngày kết thúc'}
             </p>
           )}
-        </div>
-
-        {/* Which date */}
-        <div>
-          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Tính theo</div>
-          <div className="grid grid-cols-2 gap-1.5">
-            {FIELDS.map(({ value: fv, icon: Icon }) => {
-              const active = field === fv;
-              return (
-                <button
-                  key={fv}
-                  type="button"
-                  onClick={() => set({ field: fv })}
-                  aria-pressed={active}
-                  className={`h-9 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors text-left ${
-                    active
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-border text-foreground hover:bg-accent'
-                  }`}
-                >
-                  <Icon size={14} className={`shrink-0 ${active ? '' : 'text-muted-foreground'}`} />
-                  <span className="truncate">{FIELD_LABELS[fv]}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
 

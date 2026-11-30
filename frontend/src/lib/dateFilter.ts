@@ -3,11 +3,9 @@ import type { Task } from '../types';
 
 /**
  * "Lọc theo thời gian" for a board's views: pick a day, a week (Mon–Sun), a month or a custom range,
- * and which of the card's dates it is checked against.
+ * matched against the day each card was created.
  */
 export type DateFilterMode = 'day' | 'week' | 'month' | 'range';
-export type DateFilterField = 'due' | 'start' | 'span' | 'completed';
-
 export interface DateFilter {
   mode: DateFilterMode;
   /** Any day inside the chosen day/week/month (YYYY-MM-DD). */
@@ -15,15 +13,7 @@ export interface DateFilter {
   /** Custom range ends (YYYY-MM-DD), inclusive. `to` is empty while the second day is not picked yet. */
   from?: string;
   to?: string;
-  field: DateFilterField;
 }
-
-export const FIELD_LABELS: Record<DateFilterField, string> = {
-  due: 'Hạn hoàn thành',
-  start: 'Ngày bắt đầu',
-  span: 'Thời gian thực hiện',
-  completed: 'Ngày hoàn thành',
-};
 
 export const MONTH_SHORT = ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'];
 export const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -138,24 +128,11 @@ export function parseTaskDay(value: string | null | undefined): Date | null {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
+/** Whether the card was created inside the filter's period. */
 export function taskMatchesDateFilter(task: Task, f: DateFilter): boolean {
   const { start, end } = getRange(f);
-  const inRange = (d: Date | null) => !!d && d >= start && d < end;
-  switch (f.field) {
-    case 'due':
-      return inRange(parseTaskDay(task.dueDate || task.due_date));
-    case 'start':
-      return inRange(parseTaskDay(task.startDate));
-    case 'completed':
-      return inRange(parseTaskDay(task.completedAt || task.completed_at));
-    case 'span': {
-      // The card is "in progress" during the period when start → due overlaps it.
-      const s = parseTaskDay(task.startDate) ?? parseTaskDay(task.dueDate || task.due_date);
-      const e = parseTaskDay(task.dueDate || task.due_date) ?? s;
-      if (!s || !e) return false;
-      return s < end && e >= start;
-    }
-  }
+  const created = parseTaskDay(task.createdAt);
+  return !!created && created >= start && created < end;
 }
 
 const storageKey = (boardId: string | number | null | undefined) => `board-date-filter:${boardId ?? 'none'}`;
