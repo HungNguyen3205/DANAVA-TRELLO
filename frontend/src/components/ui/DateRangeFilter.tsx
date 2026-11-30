@@ -169,20 +169,6 @@ function FilterPanel({
     }
   };
 
-  const preset = (m: 'day' | 'week' | 'month', offset = 0) => {
-    const t = fromKey(today);
-    const anchor =
-      m === 'day' ? addDays(t, offset) : m === 'week' ? addDays(t, offset * 7) : new Date(t.getFullYear(), t.getMonth() + offset, 1);
-    set({ mode: m, anchor: toKey(anchor), from: undefined, to: undefined });
-  };
-
-  const presets: { label: string; active: boolean; run: () => void }[] = [
-    { label: 'Hôm nay', active: mode === 'day' && anchorKey === today, run: () => preset('day') },
-    { label: 'Tuần này', active: mode === 'week' && toKey(startOfWeek(fromKey(anchorKey))) === toKey(startOfWeek(fromKey(today))), run: () => preset('week') },
-    { label: 'Tuần sau', active: mode === 'week' && toKey(startOfWeek(fromKey(anchorKey))) === toKey(startOfWeek(addDays(fromKey(today), 7))), run: () => preset('week', 1) },
-    { label: 'Tháng này', active: mode === 'month' && anchorKey.slice(0, 7) === today.slice(0, 7), run: () => preset('month') },
-  ].map((p) => ({ ...p, active: !!value && p.active }));
-
   const selected = value ? getRange(value) : null;
 
   const onDayClick = (key: string) => {
@@ -256,24 +242,6 @@ function FilterPanel({
               </button>
             );
           })}
-        </div>
-
-        {/* Quick picks */}
-        <div className="flex flex-wrap gap-1.5">
-          {presets.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              onClick={p.run}
-              className={`h-7 px-2.5 rounded-full text-xs font-semibold border transition-colors ${
-                p.active
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-background border-border text-foreground hover:border-primary/50 hover:text-primary'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
         </div>
 
         {/* Calendar */}
