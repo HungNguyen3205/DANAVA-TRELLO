@@ -1,1 +1,0 @@
-import{l as e}from"./index-DnKw3Dg1.js";function t(t){return+e(t)<Date.now()}export{t};

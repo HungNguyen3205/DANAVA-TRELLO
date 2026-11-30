@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { TaskDetailModal } from '../components/kanban/TaskDetailModal';
 import { PromptModal } from '../components/ui/PromptModal';
 import { 
-  Filter, Search, Plus, List as ListIcon,
+  Search, Plus, List as ListIcon,
   Clock, FileSpreadsheet, Trash2, X
 } from 'lucide-react';
 import api from '../lib/axios';
@@ -15,6 +15,8 @@ import { CustomSelect } from '../components/ui/CustomSelect';
 import { StatusSelect } from '../components/ui/StatusSelect';
 import { TaskExcelImportModal } from '../components/kanban/TaskExcelImportModal';
 import { isMyTask, OnlyMineToggle, useOnlyMine } from '../lib/myTasksFilter';
+import { taskMatchesDateFilter, useDateFilter } from '../lib/dateFilter';
+import { DateRangeFilter } from '../components/ui/DateRangeFilter';
 import { useAuthStore } from '../store/authStore';
 
 const THEME_HEX_MAP: Record<string, string> = {
@@ -31,6 +33,7 @@ export function ListView() {
   const { boardId } = useBoardRoute();
   const user = useAuthStore((state) => state.user);
   const [onlyMine, toggleOnlyMine] = useOnlyMine(boardId);
+  const [dateFilter, setDateFilter] = useDateFilter(boardId);
   const { board, setBoard, fetchBoard, loading } = useBoardStore();
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [promptData, setPromptData] = useState<{ isOpen: boolean; title: string; onConfirm: (v: string) => void } | null>(null);
@@ -121,6 +124,7 @@ export function ListView() {
     const normalizedSearch = searchQuery.toLowerCase().trim();
     return board.tasks.filter((t) => {
       if (onlyMine && !isMyTask(t, user?.id)) return false;
+      if (dateFilter && !taskMatchesDateFilter(t, dateFilter)) return false;
       if (!normalizedSearch) return true;
       if (t.title.toLowerCase().includes(normalizedSearch)) return true;
       if (t.description?.toLowerCase().includes(normalizedSearch)) return true;
@@ -128,7 +132,7 @@ export function ListView() {
       if (assignee && assignee.name.toLowerCase().includes(normalizedSearch)) return true;
       return false;
     });
-  }, [board, searchQuery, onlyMine, user?.id]);
+  }, [board, searchQuery, onlyMine, dateFilter, user?.id]);
 
   const selectedVisibleCount = visibleTasks.filter(t => selectedIds.has(t.id)).length;
   const allVisibleSelected = visibleTasks.length > 0 && selectedVisibleCount === visibleTasks.length;
@@ -251,13 +255,7 @@ export function ListView() {
               <FileSpreadsheet size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="whitespace-nowrap">Nhập từ Excel</span>
             </button>
-            <button 
-              type="button"
-              className="h-9 px-3.5 inline-flex items-center gap-2 text-xs lg:text-[13px] font-medium text-slate-700 dark:text-slate-200 bg-background hover:bg-muted/80 active:bg-muted rounded-xl border border-border/80 shadow-2xs hover:shadow-xs transition-all whitespace-nowrap shrink-0"
-            >
-              <Filter size={15} className="text-muted-foreground shrink-0" />
-              <span className="whitespace-nowrap">Bộ lọc</span>
-            </button>
+            <DateRangeFilter value={dateFilter} onChange={setDateFilter} resultCount={visibleTasks.length} size="md" />
           </div>
         </div>
 
@@ -326,6 +324,11 @@ export function ListView() {
                 </div>
                 <h3 className="text-lg font-medium text-foreground">Không tìm thấy công việc phù hợp</h3>
                 <p className="text-sm text-muted-foreground mt-1">Hãy thử thay đổi hoặc xóa bộ lọc tìm kiếm.</p>
+                {dateFilter && (
+                  <button onClick={() => setDateFilter(null)} className="mt-4 px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm font-medium hover:bg-primary/20 transition-colors">
+                    Bỏ lọc thời gian
+                  </button>
+                )}
                 {searchQuery && (
                   <button onClick={() => setSearchQuery('')} className="mt-4 px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm font-medium hover:bg-primary/20 transition-colors">
                     Xóa tìm kiếm

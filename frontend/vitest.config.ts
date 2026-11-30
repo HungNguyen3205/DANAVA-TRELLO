@@ -25,6 +25,7 @@ export default defineConfig({
       "tests/safeLinkifiedText*.{ts,tsx}",
       "tests/employee*.{ts,tsx}",
       "tests/boardIsolation*.{ts,tsx}",
+      "tests/dateFilter*.{ts,tsx}",
     ],
     setupFiles: ["tests/setup.ts"],
   },

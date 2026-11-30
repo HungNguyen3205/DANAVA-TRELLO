@@ -16,12 +16,15 @@ import { ArchivedColumnsModal } from '../components/kanban/ArchivedColumnsModal'
 import { BoardHeaderBar } from '../components/board/BoardHeaderBar';
 import { TaskExcelImportModal } from '../components/kanban/TaskExcelImportModal';
 import { isMyTask, OnlyMineToggle, useOnlyMine } from '../lib/myTasksFilter';
+import { taskMatchesDateFilter, useDateFilter } from '../lib/dateFilter';
+import { DateRangeFilter } from '../components/ui/DateRangeFilter';
 
 export function BoardView() {
   const { boardId } = useBoardRoute();
   const { board, setBoard, fetchBoard, loading } = useBoardStore();
   const user = useAuthStore((state) => state.user);
   const [onlyMine, toggleOnlyMine] = useOnlyMine(boardId);
+  const [dateFilter, setDateFilter] = useDateFilter(boardId);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [promptData, setPromptData] = useState<{ isOpen: boolean; title: string; defaultValue?: string; onConfirm: (v: string) => void } | null>(null);
   const [showArchivedModal, setShowArchivedModal] = useState(false);
@@ -264,6 +267,22 @@ export function BoardView() {
 
   if (!board) return <div className="p-8 text-primary flex justify-center items-center h-full font-medium animate-pulse">Đang tải dữ liệu Bảng...</div>;
 
+  // Cards shown after search, "Việc của tôi" and the time filter.
+  const normalizedSearch = searchQuery.toLowerCase().trim();
+  const visibleTasks = board.tasks.filter((t) => {
+    if (onlyMine && !isMyTask(t, user?.id)) return false;
+    if (dateFilter && !taskMatchesDateFilter(t, dateFilter)) return false;
+    if (!normalizedSearch) return true;
+    if (t.title.toLowerCase().includes(normalizedSearch)) return true;
+    if (t.description?.toLowerCase().includes(normalizedSearch)) return true;
+    if (t.labels.some(l => l.name.toLowerCase().includes(normalizedSearch))) return true;
+    const assignee = board.users.find((u) => u.id === t.assigneeId);
+    if (assignee && assignee.name.toLowerCase().includes(normalizedSearch)) return true;
+    return false;
+  });
+
+  const visibleRootCount = visibleTasks.filter((t) => !t.parentTaskId).length;
+
   return (
     <div
       className={`flex-1 min-h-0 overflow-hidden h-full flex flex-col relative bg-background ${board.background_image ? 'board-glass' : ''}`}
@@ -306,6 +325,8 @@ export function BoardView() {
 
             <OnlyMineToggle active={onlyMine} onToggle={toggleOnlyMine} />
 
+            <DateRangeFilter value={dateFilter} onChange={setDateFilter} resultCount={visibleRootCount} />
+
             {board.columns && board.columns.length > 0 && (
               <button
                 type="button"
@@ -322,18 +343,6 @@ export function BoardView() {
           {/* Kanban Board Render */}
           <div className="flex-1 min-h-0 overflow-hidden relative flex flex-col">
             {(() => {
-              const normalizedSearch = searchQuery.toLowerCase().trim();
-              const visibleTasks = board.tasks.filter((t) => {
-                if (onlyMine && !isMyTask(t, user?.id)) return false;
-                if (!normalizedSearch) return true;
-                if (t.title.toLowerCase().includes(normalizedSearch)) return true;
-                if (t.description?.toLowerCase().includes(normalizedSearch)) return true;
-                if (t.labels.some(l => l.name.toLowerCase().includes(normalizedSearch))) return true;
-                const assignee = board.users.find((u) => u.id === t.assigneeId);
-                if (assignee && assignee.name.toLowerCase().includes(normalizedSearch)) return true;
-                return false;
-              });
-
               return (
                 <KanbanBoard 
                   board={board}
